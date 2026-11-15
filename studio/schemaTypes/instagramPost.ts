@@ -8,9 +8,17 @@ export default defineType({
     defineField({
       name: 'image',
       title: 'Image',
+      description: 'Required for photos. For videos, this is the cover image shown while the video loads.',
       type: 'image',
       options: {hotspot: true},
       validation: (Rule) => Rule.required(),
+    }),
+    defineField({
+      name: 'video',
+      title: 'Video',
+      description: 'Optional. Upload an MP4 (vertical, 9:16 works best, keep it small). It plays muted on a loop in place of the image.',
+      type: 'file',
+      options: {accept: 'video/*'},
     }),
     defineField({
       name: 'link',

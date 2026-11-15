@@ -14,4 +14,4 @@ export const resultsPageQuery = /* groq */ `*[_type == "resultsPage"][0]{
   results[]->{_id, name, price, description, before, after}
 }`
 
-export const instagramPostsQuery = /* groq */ `*[_type == "instagramPost"] | order(order asc){_id, image, link}`
+export const instagramPostsQuery = /* groq */ `*[_type == "instagramPost"] | order(order asc){_id, image, link, "videoUrl": video.asset->url}`

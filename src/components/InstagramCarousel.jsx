@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { gsap } from 'gsap'
 import { Draggable } from 'gsap/Draggable'
 import { InertiaPlugin } from 'gsap/InertiaPlugin'
@@ -10,6 +10,45 @@ gsap.registerPlugin(Draggable, InertiaPlugin)
 
 // Placeholder posts shown until real Instagram content is added in the Studio.
 const PLACEHOLDER_POSTS = [{ id: 1 }, { id: 2 }, { id: 3 }, { id: 4 }]
+
+function VideoCard({ src, poster }) {
+  const [muted, setMuted] = useState(true)
+
+  const toggleMute = (event) => {
+    // The card may be wrapped in a link to the post; don't follow it.
+    event.preventDefault()
+    event.stopPropagation()
+    setMuted((m) => !m)
+  }
+
+  return (
+    <>
+      <video
+        src={src}
+        poster={poster}
+        className="h-full w-full object-cover"
+        autoPlay
+        muted={muted}
+        loop
+        playsInline
+        draggable={false}
+      />
+      <button
+        type="button"
+        onClick={toggleMute}
+        aria-label={muted ? 'Unmute video' : 'Mute video'}
+        className="absolute bottom-3 right-3 flex h-[30px] w-[30px] cursor-pointer items-center justify-center rounded-full bg-white shadow-[0_3px_9px_-2px_rgba(0,0,0,0.25)]"
+      >
+        <img
+          src={muted ? '/volume-x.svg' : '/volume.svg'}
+          alt=""
+          className="h-[18px] w-[18px]"
+          draggable={false}
+        />
+      </button>
+    </>
+  )
+}
 
 function InstagramCarousel() {
   const containerRef = useRef(null)
@@ -24,6 +63,7 @@ function InstagramCarousel() {
       ? posts.map((post) => ({
           id: post._id,
           imageUrl: urlFor(post.image).width(720).url(),
+          videoUrl: post.videoUrl,
           link: post.link,
         }))
       : PLACEHOLDER_POSTS
@@ -98,15 +138,19 @@ function InstagramCarousel() {
           {CARDS.map((post, index) => {
             const card = (
               <div
-                className="aspect-[360/642] w-[360px] shrink-0 overflow-hidden rounded-2xl bg-dark max-md:rounded-xl"
+                className="relative aspect-[360/642] w-[360px] shrink-0 overflow-hidden rounded-2xl bg-dark max-md:rounded-xl"
               >
-                {post.imageUrl && (
+                {post.videoUrl ? (
+                  <VideoCard src={post.videoUrl} poster={post.imageUrl} />
+                ) : (
+                  post.imageUrl && (
                   <img
                     src={post.imageUrl}
                     alt=""
                     className="h-full w-full object-cover"
                     draggable={false}
                   />
+                  )
                 )}
               </div>
             )
