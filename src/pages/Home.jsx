@@ -1,6 +1,7 @@
+import { useMemo } from 'react'
 import Button from '../components/Button.jsx'
 import AnimatedAboutText from '../components/AnimatedAboutText.jsx'
-import ServiceCard from '../components/ServiceCard.jsx'
+import ServicesArcCarousel from '../components/curved-arc-image.jsx'
 import InstagramCarousel from '../components/InstagramCarousel.jsx'
 import { useSanityQuery } from '../lib/useSanityQuery.js'
 import { homePageQuery } from '../lib/queries.js'
@@ -20,7 +21,17 @@ function Home() {
     data?.aboutBodyText ??
     ' is founded by Kiana Smith, who is a licensed esthetician who practices esthetics, and her services are waxing, facials, and massages, and other dermatologist recommendations.'
   const servicesHeading = data?.servicesHeading ?? 'Services'
-  const services = data?.services ?? []
+  const serviceItems = useMemo(
+    () =>
+      (data?.services ?? []).map((service) => ({
+        src: service.image ? urlFor(service.image).width(800).url() : null,
+        alt: service.name,
+        title: service.name,
+        price: service.price,
+        description: service.description,
+      })),
+    [data],
+  )
 
   return (
     <div>
@@ -55,23 +66,10 @@ function Home() {
         <AnimatedAboutText brandText={aboutBrandText} bodyText={aboutBodyText} />
       </section>
 
-      <section
-        id="services"
-        className="mx-auto max-w-[1289px] px-5 py-20 text-left max-md:px-3"
-      >
-        <h2>{servicesHeading}</h2>
-
-        <div className="mt-10 grid grid-cols-3 gap-5 max-md:grid-cols-1">
-          {services.map((service) => (
-            <ServiceCard
-              key={service._id}
-              name={service.name}
-              price={service.price}
-              description={service.description}
-              image={service.image ? urlFor(service.image).width(800).url() : null}
-            />
-          ))}
-        </div>
+      <section id="services">
+        {serviceItems.length > 0 && (
+          <ServicesArcCarousel items={serviceItems} heading={servicesHeading} />
+        )}
       </section>
 
       <InstagramCarousel />

@@ -17,10 +17,12 @@ const STAGGER_MS = 60
 const STAGGER_DURATION_MS = 220
 const CLOSE_CONTENT_MS = 140
 const CLOSE_BALL_MS = 260
+const SCROLL_THRESHOLD = 6
 
 function Navbar() {
   const headerRef = useRef(null)
   const [isOpen, setIsOpen] = useState(false)
+  const [hidden, setHidden] = useState(false)
   const [revealed, setRevealed] = useState(false)
   const [contentVisible, setContentVisible] = useState(false)
   const { data: settings } = useSanityQuery(siteSettingsQuery)
@@ -72,21 +74,55 @@ function Navbar() {
       if (window.innerWidth >= 768) setIsOpen(false)
     }
 
-    document.body.style.overflow = 'hidden'
+    document.documentElement.style.overflow = 'hidden'
     window.__lenis?.stop()
     window.addEventListener('resize', closeOnDesktop)
 
     return () => {
-      document.body.style.overflow = ''
+      document.documentElement.style.overflow = ''
       window.__lenis?.start()
       window.removeEventListener('resize', closeOnDesktop)
     }
   }, [isOpen])
 
+  // Out of view while scrolling down, back as soon as you scroll up.
+  useEffect(() => {
+    let lastY = window.scrollY
+
+    const onScroll = () => {
+      const y = window.scrollY
+      if (y <= (headerRef.current?.offsetHeight ?? 0)) {
+        setHidden(false)
+      } else if (Math.abs(y - lastY) < SCROLL_THRESHOLD) {
+        return
+      } else {
+        setHidden(y > lastY)
+      }
+      lastY = y
+    }
+
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
+  const isHidden = hidden && !isOpen
+
+  // Lets pinned sections move their content out from under the navbar.
+  useEffect(() => {
+    document.documentElement.style.setProperty(
+      '--navbar-offset',
+      isHidden ? '0px' : 'var(--navbar-height)'
+    )
+  }, [isHidden])
+
   const closeMenu = () => setIsOpen(false)
 
   return (
-    <header ref={headerRef} className="relative w-full bg-background">
+    <header
+      ref={headerRef}
+      className="sticky z-50 w-full bg-background transition-[top] duration-300 ease-out has-[:focus-visible]:!top-0 motion-reduce:transition-none"
+      style={{ top: isHidden ? 'calc(-1 * var(--navbar-height))' : 0 }}
+    >
       <nav className="mx-auto flex items-center justify-between px-5 py-3 max-md:px-3">
         <Link to="/" className="relative z-20 shrink-0" onClick={closeMenu}>
           <img src={logoUrl} alt={brandName} width={162} height={30} />
