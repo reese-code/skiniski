@@ -13,6 +13,32 @@ const PLACEHOLDER_POSTS = [{ id: 1 }, { id: 2 }, { id: 3 }, { id: 4 }]
 
 function VideoCard({ src, poster }) {
   const [muted, setMuted] = useState(true)
+  const videoRef = useRef(null)
+  const [loaded, setLoaded] = useState(false)
+  const [visible, setVisible] = useState(false)
+
+  // Download the video and poster only once the card is close to the screen,
+  // and play it only while it is.
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setVisible(entry.isIntersecting)
+        if (entry.isIntersecting) setLoaded(true)
+      },
+      // scrollMargin reaches cards clipped off the sides of the carousel.
+      { rootMargin: '200px', scrollMargin: '400px' },
+    )
+    observer.observe(videoRef.current)
+    return () => observer.disconnect()
+  }, [])
+
+  useEffect(() => {
+    const video = videoRef.current
+    if (!loaded) return
+    // play() rejects if the browser blocks it; the poster stays up then.
+    if (visible) video.play().catch(() => {})
+    else video.pause()
+  }, [loaded, visible])
 
   const toggleMute = (event) => {
     // The card may be wrapped in a link to the post; don't follow it.
@@ -24,10 +50,11 @@ function VideoCard({ src, poster }) {
   return (
     <>
       <video
-        src={src}
-        poster={poster}
+        ref={videoRef}
+        src={loaded ? src : undefined}
+        poster={loaded ? poster : undefined}
+        preload="none"
         className="h-full w-full object-cover"
-        autoPlay
         muted={muted}
         loop
         playsInline
@@ -148,6 +175,8 @@ function InstagramCarousel() {
                     src={post.imageUrl}
                     alt=""
                     className="h-full w-full object-cover"
+                    loading="lazy"
+                    decoding="async"
                     draggable={false}
                   />
                   )

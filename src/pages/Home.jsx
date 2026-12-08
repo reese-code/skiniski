@@ -13,7 +13,7 @@ function Home() {
   const heroSubheading =
     data?.heroSubheading ?? 'Soothing facials that rehydrate and improve skin'
   const heroImageUrl = data?.heroImage
-    ? urlFor(data.heroImage).width(1920).url()
+    ? urlFor(data.heroImage).width(1920).auto('format').url()
     : null
   const aboutBrandText = data?.aboutBrandText ?? 'Skin is Ki'
   const aboutBodyText =
@@ -31,10 +31,12 @@ function Home() {
             <img
               src={heroImageUrl}
               alt=""
+              loading="eager"
+              fetchPriority="high"
               className="absolute inset-0 h-full w-full object-cover"
             />
           )}
-          <div className="absolute inset-0 bg-linear-to-t from-black/40 to-transparent" />
+          <div className="absolute inset-0 bg-linear-to-t from-black/40 to-transparent to-50%" />
 
           <div className="absolute inset-0 flex items-end justify-between gap-6 p-10 max-md:flex-col max-md:items-stretch max-md:justify-end max-md:gap-4 max-md:px-3 max-md:pt-0 max-md:pb-3">
             <div>

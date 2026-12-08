@@ -84,6 +84,8 @@ function ServiceCard({ image, name, price, description }) {
             ref={imageRef}
             src={image}
             alt={name}
+            loading="lazy"
+            decoding="async"
             className="aspect-square w-full rounded-2xl border border-dark/10 object-cover max-md:rounded-xl"
           />
         ) : (

@@ -379,7 +379,7 @@ export default function ServicesArcCarousel({
                 }
               }}
             >
-              {it.src && <img src={it.src} alt={it.alt ?? ''} draggable={false} decoding="async" />}
+              {it.src && <img src={it.src} alt={it.alt ?? ''} draggable={false} loading="lazy" decoding="async" />}
             </div>
           ))}
           <h2 ref={headRef} className="acc-head" data-narrow={narrow ? '' : undefined} data-pinned={pinned || underNavbar ? '' : undefined} style={{ zIndex: n * 20 }}>

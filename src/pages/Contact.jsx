@@ -26,6 +26,7 @@ function Contact() {
             <iframe
               src={calendarEmbedUrl}
               title="Booking calendar"
+              loading="lazy"
               className="h-full w-full rounded-2xl border-0 max-md:rounded-xl"
             />
           ) : (

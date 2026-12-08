@@ -34,6 +34,8 @@ function ResultCard({ before, after, name, price, description }) {
           <img
             src={before}
             alt={`${name} before`}
+            loading="lazy"
+            decoding="async"
             className="absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ease-out"
             style={{ opacity: isHovered ? 0 : 1 }}
           />
@@ -42,6 +44,8 @@ function ResultCard({ before, after, name, price, description }) {
           <img
             src={after}
             alt={`${name} after`}
+            loading="lazy"
+            decoding="async"
             className="absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ease-out"
             style={{ opacity: isHovered ? 1 : 0 }}
           />
