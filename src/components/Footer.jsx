@@ -77,7 +77,7 @@ function Footer() {
           <Link to="/about" className="text-h3 hover:underline">
             About
           </Link>
-          <Link to="/#services" className="text-h3 hover:underline">
+          <Link to="/services" className="text-h3 hover:underline">
             Services
           </Link>
           <Link to="/results" className="text-h3 hover:underline">

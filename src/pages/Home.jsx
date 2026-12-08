@@ -1,7 +1,6 @@
-import { useMemo } from 'react'
 import Button from '../components/Button.jsx'
 import AnimatedAboutText from '../components/AnimatedAboutText.jsx'
-import ServicesArcCarousel from '../components/curved-arc-image.jsx'
+import ServicesSection from '../components/ServicesSection.jsx'
 import InstagramCarousel from '../components/InstagramCarousel.jsx'
 import { useSanityQuery } from '../lib/useSanityQuery.js'
 import { homePageQuery } from '../lib/queries.js'
@@ -20,18 +19,6 @@ function Home() {
   const aboutBodyText =
     data?.aboutBodyText ??
     ' is founded by Kiana Smith, who is a licensed esthetician who practices esthetics, and her services are waxing, facials, and massages, and other dermatologist recommendations.'
-  const servicesHeading = data?.servicesHeading ?? 'Services'
-  const serviceItems = useMemo(
-    () =>
-      (data?.services ?? []).map((service) => ({
-        src: service.image ? urlFor(service.image).width(800).url() : null,
-        alt: service.name,
-        title: service.name,
-        price: service.price,
-        description: service.description,
-      })),
-    [data],
-  )
 
   return (
     <div>
@@ -66,11 +53,7 @@ function Home() {
         <AnimatedAboutText brandText={aboutBrandText} bodyText={aboutBodyText} />
       </section>
 
-      <section id="services">
-        {serviceItems.length > 0 && (
-          <ServicesArcCarousel items={serviceItems} heading={servicesHeading} />
-        )}
-      </section>
+      <ServicesSection />
 
       <InstagramCarousel />
     </div>

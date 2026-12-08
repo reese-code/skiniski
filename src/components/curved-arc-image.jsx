@@ -57,10 +57,10 @@ function geometry(w, h, narrow = false) {
 
 /**
  * Centre and turn (degrees) of a card `d` steps after the flat one. Later
- * cards wait above, so scrolling on rolls the wheel down as in the reference.
+ * cards wait below, so scrolling on rolls the wheel up.
  */
 function place(d, stepDeg, g) {
-  const deg = -d * stepDeg
+  const deg = d * stepDeg
   const a = (deg * Math.PI) / 180
   return { x: g.hubX + g.radius * Math.cos(a), y: g.hubY + g.radius * Math.sin(a), rot: deg }
 }
@@ -109,8 +109,8 @@ function scrollFor(i, steps, start, end) {
 
 const CSS = `
 .acc-track{position:relative;background:var(--color-background)}
-.acc-stage{position:sticky;top:0;clip-path:inset(-100% 0)}
-.acc-stage[data-narrow]{overflow:hidden;clip-path:none}
+.acc-stage{position:sticky;top:0}
+.acc-stage[data-narrow]{overflow:hidden}
 .acc-card{position:absolute;left:0;top:0;overflow:hidden;will-change:transform;cursor:pointer;background:#e4e8e6;
   box-shadow:0 1px 2px rgba(0,0,0,.08),0 14px 34px -10px rgba(0,0,0,.38)}
 .acc-card>img{display:block;width:100%;height:100%;max-width:none;object-fit:cover;pointer-events:none}
@@ -149,7 +149,8 @@ const CSS = `
  * `items`: { src, alt, title, price, description } per service.
  * `height` is the pinned stage and must be a definite length; `scrollPerCard`
  * is a fraction of it. `loop` traps the page in the section, so leave it off
- * unless the carousel is the whole page.
+ * unless the carousel is the whole page. Set `underNavbar` when it opens a
+ * page: the stage then starts behind the navbar and fills the screen on load.
  */
 export default function ServicesArcCarousel({
   items,
@@ -159,6 +160,7 @@ export default function ServicesArcCarousel({
   step = 14,
   radius = 16,
   loop = false,
+  underNavbar = false,
   bookTo = '/contact',
   onIndexChange,
   className = '',
@@ -203,8 +205,8 @@ export default function ServicesArcCarousel({
       const c = place(d, step, g)
       el.style.transform =
         "translate3d(" + (c.x - g.cardW / 2).toFixed(2) + "px," + (c.y - g.cardH / 2).toFixed(2) + "px,0) rotate(" + c.rot.toFixed(3) + "deg)"
-      // Earlier cards (below) overlap later ones, as in the reference.
-      el.style.zIndex = String(Math.round((n - d) * 10))
+      // Lower cards overlap the ones above them.
+      el.style.zIndex = String(Math.round((n + d) * 10))
     }
     const now = wrapIndex(p, count)
     setIndex((prev) => (prev === now ? prev : now))
@@ -330,63 +332,76 @@ export default function ServicesArcCarousel({
   const current = items[index]
   const pad = (v) => String(v).padStart(2, '0')
   return (
+    // The extra room for the images is padding, so the page background covers it.
+    // A margin would let it spill past the page and put cards over the footer.
     <div
-      ref={trackRef}
-      className={'acc-track ' + className}
       style={{
-        height: 'calc(' + height + ' * ' + (1 + steps * scrollPerCard) + ')',
-        marginTop: bleed.top,
-        marginBottom: bleed.bottom,
+        marginTop: underNavbar ? 'calc(-1 * var(--navbar-height, 0px))' : 0,
+        paddingTop: underNavbar ? 0 : bleed.top,
+        paddingBottom: bleed.bottom,
       }}
-      role="region"
-      aria-roledescription="carousel"
-      aria-label={heading}
     >
-      <style>{CSS}</style>
-      <div ref={stageRef} className="acc-stage" data-narrow={narrow ? '' : undefined} style={{ height }}>
-        {cards.map((it, i) => (
-          <div
-            key={i}
-            ref={(el) => {
-              cardRefs.current[i] = el
-            }}
-            className="acc-card"
-            style={{ borderRadius: radius }}
-            role="button"
-            tabIndex={i < count ? 0 : -1}
-            aria-hidden={i < count ? undefined : true}
-            aria-roledescription="slide"
-            aria-label={(it.title ?? it.alt ?? 'Service') + ', ' + ((i % count) + 1) + ' of ' + count}
-            onClick={() => bringFlat(i)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault()
-                bringFlat(i)
-              }
-            }}
-          >
-            {it.src && <img src={it.src} alt={it.alt ?? ''} draggable={false} decoding="async" />}
-          </div>
-        ))}
-        <h2 ref={headRef} className="acc-head" data-narrow={narrow ? '' : undefined} data-pinned={pinned ? '' : undefined} style={{ zIndex: n * 20 }}>
-          {heading}
-        </h2>
-        {current && (
-          <div ref={capRef} className="acc-cap" data-narrow={narrow ? '' : undefined} style={{ zIndex: n * 20 }}>
-            <p className="acc-num">
-              {pad(index + 1)} / {pad(count)}
-            </p>
-            <h3 className="acc-title">{current.title}</h3>
-            {current.price && <p className="acc-price">{current.price}</p>}
-            {current.description && <p className="acc-desc">{current.description}</p>}
-            <div className="acc-action">
-              <Button to={bookTo}>Book now</Button>
+      <div
+        ref={trackRef}
+        className={'acc-track ' + className}
+        style={{
+          height: 'calc(' + height + ' * ' + (1 + steps * scrollPerCard) + ')',
+        }}
+        role="region"
+        aria-roledescription="carousel"
+        aria-label={heading}
+      >
+        <style>{CSS}</style>
+        <div
+          ref={stageRef}
+          className="acc-stage"
+          data-narrow={narrow ? '' : undefined}
+          style={{ height, clipPath: narrow ? undefined : `inset(${-bleed.top}px 0 ${-bleed.bottom}px)` }}
+        >
+          {cards.map((it, i) => (
+            <div
+              key={i}
+              ref={(el) => {
+                cardRefs.current[i] = el
+              }}
+              className="acc-card"
+              style={{ borderRadius: radius }}
+              role="button"
+              tabIndex={i < count ? 0 : -1}
+              aria-hidden={i < count ? undefined : true}
+              aria-roledescription="slide"
+              aria-label={(it.title ?? it.alt ?? 'Service') + ', ' + ((i % count) + 1) + ' of ' + count}
+              onClick={() => bringFlat(i)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault()
+                  bringFlat(i)
+                }
+              }}
+            >
+              {it.src && <img src={it.src} alt={it.alt ?? ''} draggable={false} decoding="async" />}
             </div>
-          </div>
-        )}
-        <p className="acc-sr" aria-live="polite">
-          {current ? 'Service ' + (index + 1) + ' of ' + count + ': ' + current.title : ''}
-        </p>
+          ))}
+          <h2 ref={headRef} className="acc-head" data-narrow={narrow ? '' : undefined} data-pinned={pinned || underNavbar ? '' : undefined} style={{ zIndex: n * 20 }}>
+            {heading}
+          </h2>
+          {current && (
+            <div ref={capRef} className="acc-cap" data-narrow={narrow ? '' : undefined} style={{ zIndex: n * 20 }}>
+              <p className="acc-num">
+                {pad(index + 1)} / {pad(count)}
+              </p>
+              <h3 className="acc-title">{current.title}</h3>
+              {current.price && <p className="acc-price">{current.price}</p>}
+              {current.description && <p className="acc-desc">{current.description}</p>}
+              <div className="acc-action">
+                <Button to={bookTo}>Book now</Button>
+              </div>
+            </div>
+          )}
+          <p className="acc-sr" aria-live="polite">
+            {current ? 'Service ' + (index + 1) + ' of ' + count + ': ' + current.title : ''}
+          </p>
+        </div>
       </div>
     </div>
   )

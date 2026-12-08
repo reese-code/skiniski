@@ -7,7 +7,7 @@ import { urlFor } from '../lib/sanity.js'
 
 const MOBILE_LINKS = [
   { to: '/about', label: 'About' },
-  { to: '/#services', label: 'Services' },
+  { to: '/services', label: 'Services' },
   { to: '/contact', label: 'Contact' },
   { to: '/results', label: 'Results' },
 ]
@@ -132,7 +132,7 @@ function Navbar() {
           <Link to="/about" className="text-h3 text-dark hover:underline">
             About
           </Link>
-          <Link to="/#services" className="text-h3 text-dark hover:underline">
+          <Link to="/services" className="text-h3 text-dark hover:underline">
             Services
           </Link>
           <Link to="/contact" className="text-h3 text-dark hover:underline">
